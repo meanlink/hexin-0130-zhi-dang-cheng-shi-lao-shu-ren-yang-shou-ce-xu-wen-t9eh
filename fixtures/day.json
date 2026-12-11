@@ -9,6 +9,26 @@
         "season": "winter",
         "water_active": 0,
         "posted_plate": "东巷 19 号认养碑"
+      },
+      {
+        "code": "PL-NORTH",
+        "district": "PARK-EAST",
+        "species": "国槐",
+        "trees": 2,
+        "season": "winter",
+        "water_active": 0,
+        "posted_plate": "东巷北口公交站树池",
+        "public_facing": 1
+      },
+      {
+        "code": "PL-SOUTH",
+        "district": "PARK-EAST",
+        "species": "国槐",
+        "trees": 2,
+        "season": "winter",
+        "water_active": 0,
+        "posted_plate": "东巷南僻静处树池",
+        "public_facing": 0
       }
     ],
     "stewardships": [
@@ -16,6 +36,26 @@
         "code": "ST-JIA",
         "plot": "PL-ASH",
         "alias": "a17-vol",
+        "starts": 20261115,
+        "expires": 20261231,
+        "state": "active",
+        "liaison": "东巷认养联络台",
+        "visited_plot": 1
+      },
+      {
+        "code": "ST-NORTH",
+        "plot": "PL-NORTH",
+        "alias": "n02-vol",
+        "starts": 20261115,
+        "expires": 20261231,
+        "state": "active",
+        "liaison": "东巷认养联络台",
+        "visited_plot": 1
+      },
+      {
+        "code": "ST-SOUTH",
+        "plot": "PL-SOUTH",
+        "alias": "s03-vol",
         "starts": 20261115,
         "expires": 20261231,
         "state": "active",
@@ -29,9 +69,20 @@
         "plot": "PL-ASH",
         "season": "winter",
         "matter": "inspection",
-        "action_text": "从木围栏外沿记录树池沉陷，记录交给东巷联络台。",
-        "keywords": "树池 沉陷 桩板",
+        "action_text": "树池沉陷 8 毫米（0.8 厘米），留在原位观察并续记深度。",
+        "keywords": "树池 沉陷 8毫米 0.8厘米 桩板",
         "page": 6,
+        "edition": 3,
+        "plot_seen": 1
+      },
+      {
+        "code": "HP-W-2",
+        "plot": "PL-ASH",
+        "season": "winter",
+        "matter": "report",
+        "action_text": "树池沉陷 12 毫米（1.2 厘米），接班人报联络员复勘。",
+        "keywords": "沉陷 12毫米 1.2厘米 复勘",
+        "page": 7,
         "edition": 3,
         "plot_seen": 1
       },
@@ -56,6 +107,24 @@
         "day_closed": 20261215,
         "steward_seen": 1,
         "allowed_phase": "handoff"
+      },
+      {
+        "code": "D-NORTH",
+        "stewardship": "ST-NORTH",
+        "topic": "北池 树池 沉陷",
+        "day_opened": 20261207,
+        "day_closed": 20261215,
+        "steward_seen": 1,
+        "allowed_phase": "field-note"
+      },
+      {
+        "code": "D-SOUTH",
+        "stewardship": "ST-SOUTH",
+        "topic": "南池 树池 沉陷",
+        "day_opened": 20261207,
+        "day_closed": 20261215,
+        "steward_seen": 1,
+        "allowed_phase": "field-note"
       }
     ],
     "handoff_notes": [

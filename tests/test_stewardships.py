@@ -14,7 +14,7 @@ class StewardshipsTests(Scenario):
         payload = {'code': 'ST-JIA', 'plot': 'PL-ASH', 'alias': 'a17-vol', 'starts': 20261115, 'expires': 20261231, 'state': 'active', 'liaison': '东巷认养联络台', 'visited_plot': 1}
         payload['code'] = ' bad / internal '
         self.rejected('register-stewardship', payload, 'invalid_field')
-        self.assertEqual(len(self.call('browse-stewardship')['items']), 1)
+        self.assertEqual(len(self.call('browse-stewardship')['items']), 3)
 
     def test_duplicate_code_keeps_original_history(self):
         self.rejected('register-stewardship', {'code': 'ST-JIA', 'plot': 'PL-ASH', 'alias': 'a17-vol', 'starts': 20261115, 'expires': 20261231, 'state': 'active', 'liaison': '东巷认养联络台', 'visited_plot': 1}, 'duplicate_code')

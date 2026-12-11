@@ -14,7 +14,7 @@ class StreetPlotsTests(Scenario):
         payload = {'code': 'PL-ASH', 'district': 'PARK-EAST', 'species': '国槐', 'trees': 4, 'season': 'winter', 'water_active': 0, 'posted_plate': '东巷 19 号认养碑'}
         payload['code'] = ' bad / internal '
         self.rejected('register-tree-plot', payload, 'invalid_field')
-        self.assertEqual(len(self.call('browse-tree-plot')['items']), 1)
+        self.assertEqual(len(self.call('browse-tree-plot')['items']), 3)
 
     def test_duplicate_code_keeps_original_history(self):
         self.rejected('register-tree-plot', {'code': 'PL-ASH', 'district': 'PARK-EAST', 'species': '国槐', 'trees': 4, 'season': 'winter', 'water_active': 0, 'posted_plate': '东巷 19 号认养碑'}, 'duplicate_code')

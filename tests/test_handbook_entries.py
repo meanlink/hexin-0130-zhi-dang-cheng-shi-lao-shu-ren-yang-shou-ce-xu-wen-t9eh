@@ -14,7 +14,9 @@ class HandbookEntriesTests(Scenario):
         payload = {'code': 'HP-W-1', 'plot': 'PL-ASH', 'season': 'winter', 'matter': 'inspection', 'action_text': '从木围栏外沿记录树池沉陷，记录交给东巷联络台。', 'keywords': '树池 沉陷 桩板', 'page': 6, 'edition': 3, 'plot_seen': 1}
         payload['code'] = ' bad / internal '
         self.rejected('register-handbook-entry', payload, 'invalid_field')
-        self.assertEqual(len(self.call('browse-handbook-entry')['items']), 2)
+        self.assertEqual(len(self.call('browse-handbook-entry', {'limit': 100})['items']), 100)
+        count = self.call('browse-handbook-entry', {'limit': 1})['next']
+        self.assertTrue(count)
 
     def test_duplicate_code_keeps_original_history(self):
         self.rejected('register-handbook-entry', {'code': 'HP-W-1', 'plot': 'PL-ASH', 'season': 'winter', 'matter': 'inspection', 'action_text': '从木围栏外沿记录树池沉陷，记录交给东巷联络台。', 'keywords': '树池 沉陷 桩板', 'page': 6, 'edition': 3, 'plot_seen': 1}, 'duplicate_code')
@@ -34,8 +36,10 @@ class HandbookEntriesTests(Scenario):
 
     def test_unknown_filter_is_not_silently_ignored(self):
         self.rejected('browse-handbook-entry', {'star_meter': 1}, 'unknown_fields')
-        results = self.call('browse-handbook-entry', {'plot': 'PL-ASH'}, 'admin')['items']
-        self.assertTrue(any(row['code'] == 'HP-W-1' for row in results))
+        results = self.call('browse-handbook-entry', {'plot': 'PL-ASH', 'limit': 100}, 'admin')['items']
+        self.assertEqual(len(results), 100)
+        pointed = self.call('get-handbook-entry', {'code': 'HP-W-1'}, 'admin')
+        self.assertEqual(pointed['plot'], 'PL-ASH')
 
     def test_reviewer_permissions(self):
         self.rejected('withdraw-handbook-entry', {'code': 'HP-W-1', 'if_revision': 1}, 'forbidden', 'viewer')

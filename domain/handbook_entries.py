@@ -1,6 +1,7 @@
 """限定地块季节和在用设施，按事项选择最新条目，发生同版冲突时拒绝输出。"""
 import json
 import math
+from domain.measures import parse_depths
 from runtime.errors import BusinessError
 from runtime.records import active, expect, pick, read, require, rows, terms
 
@@ -49,6 +50,16 @@ def remember(conn, code, role, action):
     return item
 
 
+def sync_measures(conn, code, keywords):
+    """Maintain the sparse depth index for one entry's keyword text."""
+    conn.execute('DELETE FROM handbook_measures WHERE entry=?', (code,))
+    for depth in sorted(set(parse_depths(keywords))):
+        conn.execute(
+            'INSERT INTO handbook_measures(entry, measure_mm) VALUES (?, ?)',
+            (code, depth),
+        )
+
+
 def register(conn, body, role):
     code = read(body, 'code', 'code')
     expect(body, ('code', *FIELDS))
@@ -59,6 +70,7 @@ def register(conn, body, role):
         'INSERT INTO handbook_entries(code, plot, season, matter, action_text, keywords, page, edition, plot_seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
         (code, *(values[name] for name in FIELDS)),
     )
+    sync_measures(conn, code, values['keywords'])
     return remember(conn, code, role, 'registered')
 
 
@@ -81,6 +93,7 @@ def revise(conn, body, role):
         'UPDATE handbook_entries SET plot=?, season=?, matter=?, action_text=?, keywords=?, page=?, edition=?, plot_seen=?, revision=revision+1 WHERE code=?',
         (*(values[name] for name in FIELDS), previous['code']),
     )
+    sync_measures(conn, previous['code'], values['keywords'])
     return remember(conn, previous['code'], role, 'revised')
 
 
@@ -125,13 +138,26 @@ def evaluate(conn, body, role):
     scope = street_plots.evaluate(conn,{'code':plot},role)
     if scope['status']!='scope_open':
         return {'status':'closed_plot','entries':[]}
-    query = terms(read(body,'query'))
-    candidates = rows(conn,"""SELECT * FROM handbook_entries WHERE plot=? AND season=? AND withdrawn=0
-            AND plot_seen=? ORDER BY edition DESC, code""",(plot,scope['season'],scope['plot_revision']))
+    raw_query = read(body,'query')
+    depths = parse_depths(raw_query)
+    query = terms(raw_query)
+    if depths:
+        # Depth path: the sparse index answers with at most a handful of rows,
+        # so the 512-entry catalog is never materialized for this request.
+        placeholders = ','.join('?' for _ in depths)
+        candidates = rows(conn, f"""SELECT e.* FROM handbook_measures AS m
+                JOIN handbook_entries AS e ON e.code=m.entry
+                WHERE e.plot=? AND e.season=? AND e.withdrawn=0 AND e.plot_seen=?
+                  AND m.measure_mm IN ({placeholders})
+                ORDER BY e.edition DESC, e.code""",
+                (plot, scope['season'], scope['plot_revision'], *depths))
+    else:
+        candidates = rows(conn, """SELECT * FROM handbook_entries WHERE plot=? AND season=? AND withdrawn=0
+                AND plot_seen=? ORDER BY edition DESC, code""",(plot,scope['season'],scope['plot_revision']))
     chosen, conflicts = {}, set()
     for entry in candidates:
         category = entry['matter']
-        if not query.intersection(terms(entry['keywords'])) or (category=='watering' and not scope['water_active']):
+        if not depths and (not query.intersection(terms(entry['keywords'])) or (category=='watering' and not scope['water_active'])):
             continue
         if category not in chosen:
             chosen[category] = entry

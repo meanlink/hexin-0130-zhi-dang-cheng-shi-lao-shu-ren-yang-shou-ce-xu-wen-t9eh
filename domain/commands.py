@@ -1,5 +1,5 @@
 """Operating permissions and route names for the service."""
-from domain import street_plots, stewardships, handbook_entries, plot_dialogues, handoff_notes
+from domain import street_plots, stewardships, handbook_entries, plot_dialogues, handoff_notes, field_readings
 
 ALL = ('admin', 'operator', 'viewer')
 TEAM = ('admin', 'operator')
@@ -41,6 +41,11 @@ OPERATIONS = {
     'revisions-handoff-note': (handoff_notes.revisions, ADMIN),
     'get-handoff-note': (handoff_notes.current, ADMIN),
     'handoff-note-status': (handoff_notes.evaluate, ALL),
+    'record-field-reading': (field_readings.register, TEAM),
+    'browse-field-reading': (field_readings.browse, TEAM),
+    'get-field-reading': (field_readings.current, TEAM),
+    'decide-plot-resurvey': (field_readings.decide_resurvey, TEAM),
+    'answer-plot-handoff': (field_readings.answer, ALL),
 }
 
 # Mutable evidence, revocations and revisions must be checked on every request.

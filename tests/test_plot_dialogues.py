@@ -14,7 +14,7 @@ class PlotDialoguesTests(Scenario):
         payload = {'code': 'D-JIA', 'stewardship': 'ST-JIA', 'topic': '树池 沉陷', 'day_opened': 20261207, 'day_closed': 20261215, 'steward_seen': 1, 'allowed_phase': 'handoff'}
         payload['code'] = ' bad / internal '
         self.rejected('register-plot-thread', payload, 'invalid_field')
-        self.assertEqual(len(self.call('browse-plot-thread')['items']), 1)
+        self.assertEqual(len(self.call('browse-plot-thread')['items']), 3)
 
     def test_duplicate_code_keeps_original_history(self):
         self.rejected('register-plot-thread', {'code': 'D-JIA', 'stewardship': 'ST-JIA', 'topic': '树池 沉陷', 'day_opened': 20261207, 'day_closed': 20261215, 'steward_seen': 1, 'allowed_phase': 'handoff'}, 'duplicate_code')

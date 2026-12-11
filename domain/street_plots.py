@@ -5,7 +5,7 @@ from runtime.errors import BusinessError
 from runtime.records import active, expect, pick, read, require, rows, terms
 
 
-FIELDS = ('district', 'species', 'trees', 'season', 'water_active', 'posted_plate')
+FIELDS = ('district', 'species', 'trees', 'season', 'water_active', 'posted_plate', 'public_facing')
 TABLE = 'street_plots'
 
 
@@ -17,6 +17,7 @@ def values_for(conn, body):
         'season': read(body, 'season', 'choice:spring:summer:autumn:winter'),
         'water_active': read(body, 'water_active', 'flag'),
         'posted_plate': read(body, 'posted_plate', 'text'),
+        'public_facing': read(body, 'public_facing', 'flag', default=0),
     }
 
     return values
@@ -53,7 +54,7 @@ def register(conn, body, role):
         raise BusinessError('Existing code has its own revision history', code='duplicate_code')
     values = values_for(conn, body)
     conn.execute(
-        'INSERT INTO street_plots(code, district, species, trees, season, water_active, posted_plate) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO street_plots(code, district, species, trees, season, water_active, posted_plate, public_facing) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         (code, *(values[name] for name in FIELDS)),
     )
     return remember(conn, code, role, 'registered')
@@ -75,7 +76,7 @@ def revise(conn, body, role):
     if all(previous[name] == values[name] for name in FIELDS):
         return previous
     conn.execute(
-        'UPDATE street_plots SET district=?, species=?, trees=?, season=?, water_active=?, posted_plate=?, revision=revision+1 WHERE code=?',
+        'UPDATE street_plots SET district=?, species=?, trees=?, season=?, water_active=?, posted_plate=?, public_facing=?, revision=revision+1 WHERE code=?',
         (*(values[name] for name in FIELDS), previous['code']),
     )
     return remember(conn, previous['code'], role, 'revised')
@@ -110,7 +111,7 @@ def browse(conn, body, role):
 
 
 def values_for_filter(column, body):
-    policies = {'district': 'code', 'species': 'text', 'trees': 'int:1:100', 'season': 'choice:spring:summer:autumn:winter', 'water_active': 'flag', 'posted_plate': 'text'}
+    policies = {'district': 'code', 'species': 'text', 'trees': 'int:1:100', 'season': 'choice:spring:summer:autumn:winter', 'water_active': 'flag', 'posted_plate': 'text', 'public_facing': 'flag'}
     return read(body, column, policies[column])
 
 
