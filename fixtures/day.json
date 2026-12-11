@@ -1,0 +1,139 @@
+{
+  "catalog": {
+    "street_plots": [
+      {
+        "code": "PL-ASH",
+        "district": "PARK-EAST",
+        "species": "国槐",
+        "trees": 4,
+        "season": "winter",
+        "water_active": 0,
+        "posted_plate": "东巷 19 号认养碑"
+      }
+    ],
+    "stewardships": [
+      {
+        "code": "ST-JIA",
+        "plot": "PL-ASH",
+        "alias": "a17-vol",
+        "starts": 20261115,
+        "expires": 20261231,
+        "state": "active",
+        "liaison": "东巷认养联络台",
+        "visited_plot": 1
+      }
+    ],
+    "handbook_entries": [
+      {
+        "code": "HP-W-1",
+        "plot": "PL-ASH",
+        "season": "winter",
+        "matter": "inspection",
+        "action_text": "从木围栏外沿记录树池沉陷，记录交给东巷联络台。",
+        "keywords": "树池 沉陷 桩板",
+        "page": 6,
+        "edition": 3,
+        "plot_seen": 1
+      },
+      {
+        "code": "HP-IR-2",
+        "plot": "PL-ASH",
+        "season": "winter",
+        "matter": "watering",
+        "action_text": "在解除停水前保持盖板封闭",
+        "keywords": "浇水 阀门",
+        "page": 19,
+        "edition": 3,
+        "plot_seen": 1
+      }
+    ],
+    "plot_dialogues": [
+      {
+        "code": "D-JIA",
+        "stewardship": "ST-JIA",
+        "topic": "树池 沉陷",
+        "day_opened": 20261207,
+        "day_closed": 20261215,
+        "steward_seen": 1,
+        "allowed_phase": "handoff"
+      }
+    ],
+    "handoff_notes": [
+      {
+        "code": "ACK-P",
+        "thread": "D-JIA",
+        "entry": "HP-W-1",
+        "edition_seen": 3,
+        "entry_seen": 1,
+        "speaker": "a17-vol",
+        "received_day": 20261209,
+        "fold": "冬前巡池"
+      }
+    ]
+  },
+  "steps": [
+    [
+      "检查本次地块季节范围",
+      "current-plot-season",
+      "viewer",
+      {
+        "code": "PL-ASH"
+      },
+      {
+        "season": "winter"
+      }
+    ],
+    [
+      "既有接班人询问下一步",
+      "follow-plot-handoff",
+      "viewer",
+      {
+        "code": "D-JIA",
+        "day": 20261209,
+        "follow": "然后呢"
+      },
+      {
+        "status": "quoted",
+        "plot": "PL-ASH"
+      }
+    ],
+    [
+      "联络台核对接班回执",
+      "handoff-note-status",
+      "operator",
+      {
+        "code": "ACK-P",
+        "day": 20261209
+      },
+      {
+        "status": "acknowledged"
+      }
+    ],
+    [
+      "当班管理人员结束认养关系",
+      "revise-stewardship",
+      "admin",
+      {
+        "code": "ST-JIA",
+        "if_revision": 1,
+        "state": "ended"
+      },
+      {
+        "revision": 2
+      }
+    ],
+    [
+      "接班回执须重新确认无旧答复",
+      "handoff-note-status",
+      "viewer",
+      {
+        "code": "ACK-P",
+        "day": 20261209
+      },
+      {
+        "status": "reconfirm_handoff",
+        "evidence": []
+      }
+    ]
+  ]
+}
